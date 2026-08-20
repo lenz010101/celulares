@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1080, height=1920">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0e1522;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .mono,
+      code,
+      pre {
+        font-family: "JetBrains Mono", monospace;
+      }
+      h1,
+      h2 {
+        font-family: "Archivo Black", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+        line-height: 1.02;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0e1522;
+      }
+      video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      .cap {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        top: 1380px;
+        height: 260px;
+        pointer-events: none;
+      }
+      .cap .band {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 18px;
+        height: 210px;
+        background: linear-gradient(90deg, rgba(14, 21, 34, 0) 0%, rgba(14, 21, 34, 0.88) 12%, rgba(14, 21, 34, 0.88) 88%, rgba(14, 21, 34, 0) 100%);
+        border-radius: 18px;
+        border-top: 3px solid #06ccff;
+        border-bottom: 3px solid #06ccff;
+      }
+      .cap .whoosh {
+        position: absolute;
+        left: 100px;
+        right: 100px;
+        top: -8px;
+        height: 14px;
+        border-radius: 7px;
+        background: linear-gradient(90deg, rgba(255, 214, 10, 0) 0%, #ffd60a 50%, rgba(255, 214, 10, 0) 100%);
+      }
+      .cap h2 {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 58px;
+        font-size: 92px;
+        text-align: center;
+        color: #c6d6fb;
+        text-shadow: 0 4px 0 rgba(14, 21, 34, 0.9);
+      }
+      .cap h2 .hl {
+        color: #ffd60a;
+      }
+      .cap .line2 {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 168px;
+        font-size: 44px;
+        text-align: center;
+        color: #c6d6fb;
+        text-shadow: 0 3px 0 rgba(14, 21, 34, 0.9);
+      }
+      .hud-bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 120px;
+        display: flex;
+        justify-content: space-between;
+        padding: 0 48px;
+        pointer-events: none;
+      }
+      .hud-pill {
+        padding: 14px 20px;
+        border-radius: 40px;
+        border: 2px solid rgba(6, 204, 255, 0.65);
+        background: rgba(14, 21, 34, 0.78);
+        color: #06ccff;
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+      }
+      #hud-l {
+        left: 48px;
+      }
+      #hud-r {
+        right: 48px;
+      }
+      .kicker {
+        color: #06ccff;
+        font-size: 38px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+      #hook {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      #hook-bg {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        background: radial-gradient(120% 90% at 50% 42%, rgba(14, 21, 34, 0.55) 0%, rgba(14, 21, 34, 0.86) 72%, #0e1522 100%);
+      }
+      #hook-inner {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 540px;
+        text-align: center;
+      }
+      #hk-kicker {
+        margin-bottom: 26px;
+      }
+      #hk-l1 {
+        font-size: 118px;
+        color: #c6d6fb;
+        text-shadow: 0 6px 0 rgba(14, 21, 34, 0.95);
+      }
+      #hk-l2 {
+        font-size: 118px;
+        color: #ffd60a;
+        text-shadow: 0 6px 0 rgba(14, 21, 34, 0.95);
+        margin-top: 8px;
+      }
+      #hk-whoosh {
+        position: absolute;
+        left: 120px;
+        right: 120px;
+        top: 478px;
+        height: 16px;
+        border-radius: 8px;
+        background: linear-gradient(90deg, rgba(6, 204, 255, 0) 0%, #06ccff 50%, rgba(6, 204, 255, 0) 100%);
+      }
+      #flash {
+        position: absolute;
+        inset: 0;
+        background: #ffd60a;
+        opacity: 0;
+        pointer-events: none;
+      }
+      #hl {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      #hl-bg {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        background: radial-gradient(110% 80% at 50% 50%, rgba(14, 21, 34, 0.4) 0%, rgba(14, 21, 34, 0.78) 75%, rgba(14, 21, 34, 0.92) 100%);
+      }
+      #hl-inner {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 760px;
+        text-align: center;
+      }
+      #hl-kicker {
+        margin-bottom: 30px;
+      }
+      #hl-l1 {
+        font-size: 108px;
+        color: #c6d6fb;
+        text-shadow: 0 5px 0 rgba(14, 21, 34, 0.95);
+      }
+      #hl-l2 {
+        font-size: 108px;
+        color: #ffd60a;
+        text-shadow: 0 5px 0 rgba(14, 21, 34, 0.95);
+        margin-top: 10px;
+      }
+      #cta {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      #cta-bg {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        background: linear-gradient(180deg, rgba(14, 21, 34, 0) 0%, rgba(14, 21, 34, 0.72) 34%, #0e1522 78%);
+      }
+      #cta-inner {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 760px;
+        height: 880px;
+        text-align: center;
+      }
+      #cta-kicker {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+      }
+      #cta-l1 {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 70px;
+        font-size: 176px;
+        color: #c6d6fb;
+        text-shadow: 0 8px 0 rgba(14, 21, 34, 0.95);
+      }
+      #cta-l2 {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 260px;
+        font-size: 176px;
+        color: #ffd60a;
+        text-shadow: 0 8px 0 rgba(14, 21, 34, 0.95);
+      }
+      #cta-pill {
+        position: absolute;
+        left: 50%;
+        top: 500px;
+        margin-left: -305px;
+        width: 610px;
+        padding: 22px 0;
+        border-radius: 60px;
+        background: #06ccff;
+        color: #0e1522;
+        font-size: 44px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+      #cta-sub {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 640px;
+        color: #c6d6fb;
+        font-size: 34px;
+        letter-spacing: 0.12em;
+      }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-lo8x" id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1080" data-height="1920" data-fps="30">
+      <video data-hf-id="hf-n34z" id="video" class="clip" data-start="0" data-duration="30" data-track-index="0" src="assets/video.mp4" muted></video>
+      <audio data-hf-id="hf-i862" id="audio" data-start="0" data-duration="30" data-track-index="20" src="assets/video.mp4"></audio>
+
+      <section data-hf-id="hf-1pxp" id="flash" class="clip" data-start="0" data-duration="2.6" data-track-index="7"></section>
+
+      <section data-hf-id="hf-9bfa" id="hook" class="clip" data-start="0" data-duration="2.6" data-track-index="1">
+        <div data-hf-id="hf-qdn4" id="hook-bg"></div>
+        <div data-hf-id="hf-tfcp" id="hk-whoosh"></div>
+        <div data-hf-id="hf-fctv" id="hook-inner">
+          <div data-hf-id="hf-o4vz" id="hk-kicker" class="mono kicker">TALLER · REPARACIÓN DE CELULARES</div>
+          <h1 data-hf-id="hf-bpqn" id="hk-l1">SE TE ROMPIÓ</h1>
+          <h1 data-hf-id="hf-yssl" id="hk-l2">EL CELULAR?</h1>
+        </div>
+      </section>
+
+      <div data-hf-id="hf-eiky" id="hud-bar" class="hud-bar clip" data-start="2.6" data-duration="20" data-track-index="2" data-layout-allow-occlusion="">
+        <div data-hf-id="hf-ndsw" id="hud-l" class="hud-pill mono">TALLER 01 · REPARACIÓN</div>
+        <div data-hf-id="hf-7fvd" id="hud-r" class="hud-pill mono">RESPUESTA EN 24H</div>
+      </div>
+
+      <section data-hf-id="hf-6y0k" id="cap-pantalla" class="cap clip" data-start="2.8" data-duration="1.7" data-track-index="4">
+        <div data-hf-id="hf-a71x" class="band"></div>
+        <div data-hf-id="hf-02hm" class="whoosh"></div>
+        <h2 data-hf-id="hf-uehg">PANTALLA</h2>
+      </section>
+      <section data-hf-id="hf-t1a8" id="cap-bateria" class="cap clip" data-start="4.7" data-duration="1.7" data-track-index="4">
+        <div data-hf-id="hf-dvmx" class="band"></div>
+        <div data-hf-id="hf-g2pq" class="whoosh"></div>
+        <h2 data-hf-id="hf-5ul7">BATERÍA</h2>
+      </section>
+      <section data-hf-id="hf-5c9u" id="cap-camara" class="cap clip" data-start="6.6" data-duration="1.7" data-track-index="4">
+        <div data-hf-id="hf-f2k0" class="band"></div>
+        <div data-hf-id="hf-gh0r" class="whoosh"></div>
+        <h2 data-hf-id="hf-lvwc">CÁMARA</h2>
+      </section>
+      <section data-hf-id="hf-lrx5" id="cap-placa" class="cap clip" data-start="8.5" data-duration="1.7" data-track-index="4">
+        <div data-hf-id="hf-eo8z" class="band"></div>
+        <div data-hf-id="hf-gvbs" class="whoosh"></div>
+        <h2 data-hf-id="hf-24uy">PLACA</h2>
+      </section>
+      <section data-hf-id="hf-9p3r" id="cap-cargador" class="cap clip" data-start="10.4" data-duration="1.7" data-track-index="4">
+        <div data-hf-id="hf-copu" class="band"></div>
+        <div data-hf-id="hf-e36l" class="whoosh"></div>
+        <h2 data-hf-id="hf-v3ck">CARGADOR</h2>
+      </section>
+      <section data-hf-id="hf-suz9" id="cap-24h" class="cap clip" data-start="12.3" data-duration="1.7" data-track-index="4">
+        <div data-hf-id="hf-caet" class="band"></div>
+        <div data-hf-id="hf-ehhm" class="whoosh"></div>
+        <h2 data-hf-id="hf-xj5n">RESPUESTA <span data-hf-id="hf-e51g" class="hl">EN 24H</span></h2>
+      </section>
+      <section data-hf-id="hf-9yxz" id="cap-garantia" class="cap clip" data-start="14.2" data-duration="1.7" data-track-index="4">
+        <div data-hf-id="hf-dhbw" class="band"></div>
+        <div data-hf-id="hf-evsn" class="whoosh"></div>
+        <h2 data-hf-id="hf-wa2r">GARANTÍA INCLUIDA</h2>
+      </section>
+      <section data-hf-id="hf-04h2" id="cap-expres" class="cap clip" data-start="16.1" data-duration="1.7" data-track-index="4">
+        <div data-hf-id="hf-d30v" class="band"></div>
+        <div data-hf-id="hf-fa3o" class="whoosh"></div>
+        <h2 data-hf-id="hf-c6ph">REPARACIÓN <span data-hf-id="hf-lmj2" class="hl">EXPRÉS</span></h2>
+      </section>
+
+      <section data-hf-id="hf-zmkw" id="hl" class="clip" data-start="18" data-duration="2.4" data-track-index="5">
+        <div data-hf-id="hf-enzj" id="hl-bg"></div>
+        <div data-hf-id="hf-du2e" id="hl-inner">
+          <div data-hf-id="hf-4sr1" id="hl-kicker" class="mono kicker">RESULTADO</div>
+          <h1 data-hf-id="hf-s5o5" id="hl-l1">EL RESULTADO</h1>
+          <h1 data-hf-id="hf-kz0p" id="hl-l2">HABLA SOLO</h1>
+        </div>
+      </section>
+
+      <section data-hf-id="hf-va1u" id="cap-final" class="cap clip" data-start="20.6" data-duration="1.8" data-track-index="4">
+        <div data-hf-id="hf-b3hq" class="band"></div>
+        <div data-hf-id="hf-iuux" class="whoosh"></div>
+        <h2 data-hf-id="hf-2vhw">TU CELULAR. <span data-hf-id="hf-5woq" class="hl">COMO NUEVO.</span></h2>
+      </section>
+
+      <section data-hf-id="hf-2e61" id="cta" class="clip" data-start="22.6" data-duration="7.4" data-track-index="6">
+        <div data-hf-id="hf-cw8f" id="cta-bg"></div>
+        <div data-hf-id="hf-yh86" id="cta-inner">
+          <div data-hf-id="hf-o76w" id="cta-kicker" class="mono kicker">TALLER · REPARACIÓN DE CELULARES</div>
+          <h1 data-hf-id="hf-rbjv" id="cta-l1">REPARALO</h1>
+          <h1 data-hf-id="hf-ld6y" id="cta-l2">HOY</h1>
+          <div data-hf-id="hf-mf2v" id="cta-pill">WHATSAPP · RESPUESTA RÁPIDA</div>
+          <div data-hf-id="hf-exup" id="cta-sub" class="mono">URGENTE · 24H · GARANTÍA</div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const E_OUT = "power4.out";
+      const E_IN = "power2.in";
+
+      const captions = [
+        { id: "cap-pantalla", t: 2.8, d: 1.7 },
+        { id: "cap-bateria", t: 4.7, d: 1.7 },
+        { id: "cap-camara", t: 6.6, d: 1.7 },
+        { id: "cap-placa", t: 8.5, d: 1.7 },
+        { id: "cap-cargador", t: 10.4, d: 1.7 },
+        { id: "cap-24h", t: 12.3, d: 1.7 },
+        { id: "cap-garantia", t: 14.2, d: 1.7 },
+        { id: "cap-expres", t: 16.1, d: 1.7 },
+        { id: "cap-final", t: 20.6, d: 1.8 }
+      ];
+      captions.forEach(function (c) {
+        tl.fromTo("#" + c.id + " .whoosh", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.32, ease: E_OUT }, c.t + 0.05);
+        tl.fromTo("#" + c.id + " h2", { scale: 1.5, opacity: 0, y: 30 }, { scale: 1, opacity: 1, y: 0, duration: 0.28, ease: E_OUT }, c.t + 0.05);
+        tl.to("#" + c.id + " .whoosh", { opacity: 0, duration: 0.24, ease: "power2.out" }, c.t + 1.05);
+        tl.to("#" + c.id + " h2", { y: -40, opacity: 0, duration: 0.28, ease: E_IN }, c.t + c.d - 0.3);
+      });
+
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.55, duration: 0.05, ease: "none" }, 0.52);
+      tl.to("#flash", { opacity: 0, duration: 0.3, ease: E_OUT }, 0.57);
+      tl.fromTo("#hook-bg", { opacity: 0 }, { opacity: 1, duration: 0.18, ease: "none" }, 0);
+      tl.fromTo("#hk-whoosh", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.4, ease: E_OUT }, 0.32);
+      tl.fromTo("#hk-kicker", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.3, ease: E_OUT }, 0.18);
+      tl.fromTo("#hk-l1", { scale: 1.55, opacity: 0, y: 70 }, { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: E_OUT }, 0.2);
+      tl.fromTo("#hk-l2", { scale: 1.55, opacity: 0, y: 70 }, { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: E_OUT }, 0.48);
+      tl.fromTo(
+        "#hook-inner",
+        { x: 0 },
+        { keyframes: [{ x: -14, duration: 0.06 }, { x: 12, duration: 0.06 }, { x: -8, duration: 0.06 }, { x: 6, duration: 0.06 }, { x: 0, duration: 0.06 }] },
+        0.56
+      );
+      tl.to("#hook-inner", { y: -140, opacity: 0, duration: 0.32, ease: E_IN }, 2.22);
+      tl.to("#hook-bg", { opacity: 0, duration: 0.32, ease: "none" }, 2.22);
+
+      tl.fromTo("#hud-l", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.3, ease: E_OUT }, 2.62);
+      tl.fromTo("#hud-r", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.3, ease: E_OUT }, 2.74);
+
+      tl.fromTo("#hl-bg", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, 18);
+      tl.fromTo("#hl-kicker", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.28, ease: E_OUT }, 18.05);
+      tl.fromTo("#hl-l1", { scale: 1.4, opacity: 0, y: 46 }, { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: E_OUT }, 18.12);
+      tl.fromTo("#hl-l2", { scale: 1.4, opacity: 0, y: 46 }, { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: E_OUT }, 18.4);
+      tl.to("#hl-l1", { y: -40, opacity: 0, duration: 0.26, ease: E_IN }, 20.1);
+      tl.to("#hl-l2", { y: -40, opacity: 0, duration: 0.26, ease: E_IN }, 20.18);
+      tl.to("#hl-bg", { opacity: 0, duration: 0.26, ease: "none" }, 20.14);
+
+      tl.fromTo("#cta-bg", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 22.6);
+      tl.fromTo("#cta-kicker", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.3, ease: E_OUT }, 22.7);
+      tl.fromTo("#cta-l1", { scale: 1.5, opacity: 0, y: 70 }, { scale: 1, opacity: 1, y: 0, duration: 0.32, ease: E_OUT }, 22.78);
+      tl.fromTo("#cta-l2", { scale: 1.5, opacity: 0, y: 70 }, { scale: 1, opacity: 1, y: 0, duration: 0.32, ease: E_OUT }, 23.1);
+      tl.fromTo("#cta-pill", { scale: 0.4, opacity: 0, y: 30 }, { scale: 1, opacity: 1, y: 0, duration: 0.34, ease: "back.out(2.2)" }, 23.6);
+      tl.fromTo("#cta-sub", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.28, ease: E_OUT }, 24.1);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
